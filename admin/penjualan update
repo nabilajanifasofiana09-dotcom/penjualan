@@ -1,0 +1,32 @@
+<?php
+include '../koneksi.php';
+session_start();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $id_jual    = $_POST['id_jual'];
+    $tgl_jual   = $_POST['tgl_jual'];
+    $id_barang  = $_POST['barang_id'];
+    $jumlah     = intval($_POST['jumlah']);
+    $user_id    = $_SESSION['user_id'];
+
+    // Ambil harga jual
+    $barang_query = mysqli_query($koneksi, "SELECT harga_jual FROM barang WHERE id_barang='$id_barang'");
+    $barang = mysqli_fetch_assoc($barang_query);
+    $harga_satuan = $barang['harga_jual'];
+
+    $total_harga = $harga_satuan * $jumlah;
+
+    // Update penjualan
+    mysqli_query($koneksi, "
+        UPDATE penjualan 
+        SET tgl_jual='$tgl_jual', id_barang='$id_barang', total_harga='$total_harga', user_id='$user_id'
+        WHERE id_jual='$id_jual'
+    ") or die(mysqli_error($koneksi));
+
+    header("location:penjualan.php");
+    exit;
+} else {
+    echo "Akses ditolak!";
+}
+?>
